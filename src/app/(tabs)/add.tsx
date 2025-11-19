@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Link } from 'expo-router';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { router } from 'expo-router';
 
 export default function AddTabScreen() {
   return (
@@ -9,25 +9,50 @@ export default function AddTabScreen() {
       <Text style={styles.subtitle}>Choose how you want to add your carbon footprint data</Text>
       
       <View style={styles.options}>
-        <Link href="/add/travel" style={styles.option}>
+        <TouchableOpacity
+          style={styles.option}
+          onPress={() => router.push('/add/travel')}
+          activeOpacity={0.7}
+        >
           <Text style={styles.optionTitle}>Add Travel</Text>
           <Text style={styles.optionDescription}>Log your daily commute or trips</Text>
-        </Link>
+        </TouchableOpacity>
         
-        <Link href="/add/food" style={styles.option}>
+        <TouchableOpacity
+          style={styles.option}
+          onPress={() => router.push('/add/food')}
+          activeOpacity={0.7}
+        >
           <Text style={styles.optionTitle}>Add Food</Text>
           <Text style={styles.optionDescription}>Track your meals and groceries</Text>
-        </Link>
+        </TouchableOpacity>
         
-        <Link href="/scan/bill" style={styles.option}>
+        <TouchableOpacity
+          style={styles.option}
+          onPress={() => router.push('/add/gas')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.optionTitle}>Add LPG Gas</Text>
+          <Text style={styles.optionDescription}>Track LPG cylinder consumption</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity
+          style={styles.option}
+          onPress={() => router.push('/scan/bill')}
+          activeOpacity={0.7}
+        >
           <Text style={styles.optionTitle}>Scan Utility Bill</Text>
           <Text style={styles.optionDescription}>Extract energy usage from bills</Text>
-        </Link>
+        </TouchableOpacity>
         
-        <Link href="/voice" style={styles.option}>
+        <TouchableOpacity
+          style={styles.option}
+          onPress={() => router.push('/voice')}
+          activeOpacity={0.7}
+        >
           <Text style={styles.optionTitle}>Voice Input</Text>
           <Text style={styles.optionDescription}>Describe your activities</Text>
-        </Link>
+        </TouchableOpacity>
       </View>
     </View>
   );

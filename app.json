@@ -21,7 +21,15 @@
     "adaptiveIcon": {
       "backgroundColor": "#E6F4FE",
       "foregroundImage": "./assets/images/android-icon-foreground.png"
-    }
+    },
+    "package": "com.carbonfootprintapp.app",
+    "permissions": [
+      "android.permission.RECORD_AUDIO",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.CAMERA",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE"
+    ]
   },
   "web": {
     "favicon": "./assets/images/favicon.png"
@@ -29,10 +37,33 @@
   "plugins": [
     "expo-router",
     "expo-audio",
-    "expo-video"
+    "expo-video",
+    "expo-image-picker"
   ],
-  "packagerOpts": {
-    "config": "metro.config.js",
-    "sourceExts": ["js", "jsx", "ts", "tsx", "json"]
+  "extra": {
+    "router": {},
+    "eas": {
+      "projectId": "3caf84ec-76a3-429a-8f29-d7f5a08c8487"
+    }
+  },
+  "owner": "dibbayajyoti",
+  "expo": {
+    "ios": {
+      "bundleIdentifier": "com.carbonfootprintapp.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "This app needs access to camera to scan utility bills for carbon footprint tracking.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to photo library to select utility bill images for carbon footprint tracking."
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "46bffa3c-f4fd-43cc-8ff0-64fa098bdd22"
+      }
+    },
+    "android": {
+      "package": "com.carbonfootprintapp.app"
+    }
   }
 }

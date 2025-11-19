@@ -36,6 +36,11 @@ const EMISSION_FACTORS = {
     },
     gas: 2.0, // kg CO2 per cubic meter
   },
+  // LPG (kg CO2 per kg)
+  lpg: {
+    cylinder: 2.98, // kg CO2 per kg of LPG
+    cylinderWeight: 14.2, // kg per standard cylinder in India
+  },
 };
 
 // Vehicle emission models
@@ -90,6 +95,12 @@ export class EmissionCalculator {
     return electricityEmission + gasEmission;
   }
 
+  static calculateLpgEmission(cylinders: number): number {
+    const cylinderWeight = EMISSION_FACTORS.lpg.cylinderWeight;
+    const emissionFactor = EMISSION_FACTORS.lpg.cylinder;
+    return cylinders * cylinderWeight * emissionFactor;
+  }
+
   static getVehicleByModel(modelName: string): Vehicle | null {
     return VEHICLE_MODELS[modelName] || null;
   }
@@ -109,11 +120,24 @@ export class EmissionCalculator {
     billingPeriod: string;
   }> {
     // Simulated response - would call Gemini Vision API
-    return {
-      electricityKwh: Math.random() * 500 + 100,
-      gasUnits: Math.random() * 100 + 20,
-      billingPeriod: '2024-01',
-    };
+    const mockData = [
+      {
+        electricityKwh: 345.6,
+        gasUnits: 56.2,
+        billingPeriod: '2024-01',
+      },
+      {
+        electricityKwh: 289.1,
+        gasUnits: 48.9,
+        billingPeriod: '2024-02',
+      },
+      {
+        electricityKwh: 402.3,
+        gasUnits: 61.7,
+        billingPeriod: '2024-03',
+      },
+    ];
+    return mockData[Math.floor(Math.random() * mockData.length)];
   }
 
   static async extractFoodItems(text: string): Promise<FoodItem[]> {
@@ -127,6 +151,31 @@ export class EmissionCalculator {
     }));
   }
 
+  static async extractLpgData(text: string): Promise<{
+    consumerId: string;
+    location: string;
+    cylinders: number;
+    month: string;
+    year: number;
+    plan: string;
+  }> {
+    // Extract LPG data from text using regex patterns
+    const consumerIdMatch = text.match(/BG-\d+/);
+    const locationMatch = text.match(/located in ([^.]+)/);
+    const cylindersMatch = text.match(/took (\d+) cylinders?/);
+    const monthMatch = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})/);
+    const planMatch = text.match(/Non-subsidized plan|Subsidized plan/);
+    
+    return {
+      consumerId: consumerIdMatch ? consumerIdMatch[0] : 'Unknown',
+      location: locationMatch ? locationMatch[1] : 'Unknown',
+      cylinders: cylindersMatch ? parseInt(cylindersMatch[1]) : 0,
+      month: monthMatch ? monthMatch[1] : 'Unknown',
+      year: monthMatch ? parseInt(monthMatch[2]) : new Date().getFullYear(),
+      plan: planMatch ? planMatch[0] : 'Unknown',
+    };
+  }
+
   static async identifyVehicle(imageData: string): Promise<Vehicle | null> {
     // Simulated response - would call Gemini Vision API
     const models = Object.keys(VEHICLE_MODELS);
@@ -136,7 +185,7 @@ export class EmissionCalculator {
 
   static async generateLifestyleTips(
     emissions: DailyEmission[]
-  ): Promise<Array<{title: string; description: string; category: string}>> {
+  ): Promise<{title: string; description: string; category: string}[]> {
     // Simulated response - would call Gemini Generative API
     return [
       {

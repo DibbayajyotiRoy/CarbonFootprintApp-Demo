@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert, Image, TouchableOpacity } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Card, Button } from '@/components/common';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,15 +10,44 @@ export default function ScanBillScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const { addEnergyEmission, user } = useAppData();
+  const isFirstLoad = useRef(true);
 
-  useFocusEffect(() => {
-    // Reset form when screen is focused
-    setImage(null);
-    setExtractedData(null);
-  });
+  useEffect(() => {
+    checkPermissions();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      // Only reset on first load
+      if (isFirstLoad.current) {
+        isFirstLoad.current = false;
+        setImage(null);
+        setExtractedData(null);
+      }
+    }, [])
+  );
+
+  const checkPermissions = async () => {
+    const cameraStatus = await ImagePicker.requestCameraPermissionsAsync();
+    const mediaStatus = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+    setHasPermission(
+      cameraStatus.status === 'granted' && mediaStatus.status === 'granted'
+    );
+  };
 
   const pickImage = async () => {
+    if (hasPermission === false) {
+      Alert.alert(
+        'Permission Required',
+        'Please grant camera and photo library permissions to use this feature.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
@@ -33,6 +62,15 @@ export default function ScanBillScreen() {
   };
 
   const takePhoto = async () => {
+    if (hasPermission === false) {
+      Alert.alert(
+        'Permission Required',
+        'Please grant camera permission to use this feature.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       aspect: [4, 3],
@@ -112,8 +150,14 @@ export default function ScanBillScreen() {
 
             {image && (
               <View style={styles.imagePreview}>
-                <Text style={styles.imagePreviewText}>Bill image selected</Text>
-                <Text style={styles.imageSize}>{image}</Text>
+                <Image 
+                  source={{ uri: image }} 
+                  style={styles.image} 
+                  resizeMode="contain" 
+                />
+                <TouchableOpacity onPress={() => setImage(null)}>
+                  <Text style={styles.removeText}>Remove Image</Text>
+                </TouchableOpacity>
               </View>
             )}
           </Card>
@@ -246,18 +290,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#f3f4f6',
     borderRadius: 12,
   },
-  imagePreviewText: {
+  image: {
+    width: '100%',
+    height: 200,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  removeText: {
     fontFamily: 'Inter-Regular',
     fontSize: 14,
-    fontWeight: '500',
-    color: '#111827',
-    marginBottom: 4,
-    letterSpacing: -0.5,
-  },
-  imageSize: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
-    color: '#6b7280',
+    color: '#dc2626',
+    textAlign: 'center',
     letterSpacing: -0.5,
   },
   dataRow: {

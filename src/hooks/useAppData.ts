@@ -71,7 +71,7 @@ export const useAppData = () => {
     });
   };
 
-  const addFoodEmission = async (items: Array<{name: string; quantity: number}>) => {
+  const addFoodEmission = async (items: {name: string; quantity: number}[]) => {
     const foodItems = items.map(item => ({
       ...item,
       unit: 'kg',
@@ -95,6 +95,29 @@ export const useAppData = () => {
     });
   };
 
+  const addLpgEmission = async (cylinders: number, extractedData?: any) => {
+    const emission = EmissionCalculator.calculateLpgEmission(cylinders);
+    await updateTodayEmission({
+      energyEmission: (todayEmission?.energyEmission || 0) + emission,
+    });
+    
+    // Save LPG details to storage for future reference
+    if (extractedData) {
+      await StorageService.saveLpgRecord({
+        id: Date.now().toString(),
+        userId: user?.id || '',
+        date: new Date().toISOString().split('T')[0],
+        cylinders,
+        consumerId: extractedData.consumerId,
+        location: extractedData.location,
+        month: extractedData.month,
+        year: extractedData.year,
+        plan: extractedData.plan,
+        emission,
+      });
+    }
+  };
+
   return {
     user,
     todayEmission,
@@ -104,5 +127,6 @@ export const useAppData = () => {
     addTravelEmission,
     addFoodEmission,
     addEnergyEmission,
+    addLpgEmission,
   };
 };

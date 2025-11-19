@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
+import React, { useState, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert, TouchableOpacity } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Card, Button, Input } from '@/components/common';
 import { useAppData } from '@/hooks/useAppData';
@@ -9,12 +9,18 @@ export default function AddTravelScreen() {
   const [vehicleType, setVehicleType] = useState<'car' | 'bus' | 'train' | 'bike' | 'walking'>('car');
   const [isLoading, setIsLoading] = useState(false);
   const { addTravelEmission } = useAppData();
+  const isFirstLoad = useRef(true);
 
-  useFocusEffect(() => {
-    // Reset form when screen is focused
-    setDistance('');
-    setVehicleType('car');
-  });
+  useFocusEffect(
+    useCallback(() => {
+      // Only reset on first load
+      if (isFirstLoad.current) {
+        isFirstLoad.current = false;
+        setDistance('');
+        setVehicleType('car');
+      }
+    }, [])
+  );
 
   const handleAddTravel = async () => {
     if (!distance || parseFloat(distance) <= 0) {
@@ -63,12 +69,22 @@ export default function AddTravelScreen() {
             <Text style={styles.vehicleLabel}>Vehicle Type</Text>
             <View style={styles.vehicleOptions}>
               {vehicleOptions.map((option) => (
-                <Button
+                <TouchableOpacity
                   key={option.value}
-                  title={`${option.icon} ${option.label}`}
+                  style={[
+                    styles.vehicleOption,
+                    vehicleType === option.value ? styles.vehicleOptionSelected : styles.vehicleOptionDefault
+                  ]}
                   onPress={() => setVehicleType(option.value as any)}
-                  variant={vehicleType === option.value ? 'primary' : 'secondary'}
-                />
+                  activeOpacity={0.7}
+                >
+                  <Text style={[
+                    styles.vehicleOptionText,
+                    vehicleType === option.value ? styles.vehicleOptionTextSelected : styles.vehicleOptionTextDefault
+                  ]}>
+                    {option.icon} {option.label}
+                  </Text>
+                </TouchableOpacity>
               ))}
             </View>
           </Card>
@@ -136,6 +152,33 @@ const styles = StyleSheet.create({
   },
   vehicleOptions: {
     gap: 12,
+  },
+  vehicleOption: {
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    minHeight: 48,
+  },
+  vehicleOptionSelected: {
+    backgroundColor: '#10b981',
+  },
+  vehicleOptionDefault: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#10b981',
+  },
+  vehicleOptionText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: -0.5,
+  },
+  vehicleOptionTextSelected: {
+    color: '#ffffff',
+  },
+  vehicleOptionTextDefault: {
+    color: '#10b981',
   },
   infoSection: {
     marginBottom: 24,

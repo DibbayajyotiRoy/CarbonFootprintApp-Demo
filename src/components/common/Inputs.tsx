@@ -9,6 +9,8 @@ interface InputProps {
   keyboardType?: 'default' | 'numeric' | 'email-address';
   secureTextEntry?: boolean;
   error?: string;
+  multiline?: boolean;
+  numberOfLines?: number;
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -19,16 +21,24 @@ export const Input: React.FC<InputProps> = ({
   keyboardType = 'default',
   secureTextEntry = false,
   error,
+  multiline = false,
+  numberOfLines = 1,
 }) => (
   <View style={styles.container}>
     <Text style={styles.label}>{label}</Text>
     <TextInput
-      style={[styles.input, error && styles.inputError]}
+      style={[
+        styles.input, 
+        multiline && styles.inputMultiline,
+        error && styles.inputError
+      ]}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
       keyboardType={keyboardType}
       secureTextEntry={secureTextEntry}
+      multiline={multiline}
+      numberOfLines={numberOfLines}
       placeholderTextColor="#9ca3af"
     />
     {error && <Text style={styles.errorText}>{error}</Text>}
@@ -92,6 +102,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#111827',
     backgroundColor: '#ffffff',
+    minHeight: 48,
+  },
+  inputMultiline: {
+    minHeight: 100,
+    textAlignVertical: 'top',
   },
   inputError: {
     borderColor: '#dc2626',
@@ -111,6 +126,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 24,
     alignItems: 'center',
+    minWidth: 120,
+    minHeight: 48,
   },
   buttonPrimary: {
     backgroundColor: '#10b981',
@@ -122,6 +139,7 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     backgroundColor: '#d1d5db',
+    opacity: 0.6,
   },
   buttonPrimaryText: {
     fontFamily: 'Inter-Regular',

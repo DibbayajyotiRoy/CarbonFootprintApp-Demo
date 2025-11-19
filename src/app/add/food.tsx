@@ -1,24 +1,30 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
+import React, { useState, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert, TouchableOpacity } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Card, Button, Input } from '@/components/common';
 import { useAppData } from '@/hooks/useAppData';
 import { EmissionCalculator } from '@/utils/emissionCalculator';
 
 export default function AddFoodScreen() {
-  const [foodItems, setFoodItems] = useState<Array<{name: string; quantity: string}>>([]);
+  const [foodItems, setFoodItems] = useState<{name: string; quantity: string}[]>([]);
   const [currentFood, setCurrentFood] = useState('');
   const [currentQuantity, setCurrentQuantity] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { addFoodEmission } = useAppData();
+  const isFirstLoad = useRef(true);
 
-  useFocusEffect(() => {
-    // Reset form when screen is focused
-    setFoodItems([]);
-    setCurrentFood('');
-    setCurrentQuantity('');
-  });
+  useFocusEffect(
+    useCallback(() => {
+      // Only reset on first load
+      if (isFirstLoad.current) {
+        isFirstLoad.current = false;
+        setFoodItems([]);
+        setCurrentFood('');
+        setCurrentQuantity('');
+      }
+    }, [])
+  );
 
   const addFoodItem = () => {
     if (!currentFood.trim() || !currentQuantity || parseFloat(currentQuantity) <= 0) {
@@ -130,16 +136,17 @@ export default function AddFoodScreen() {
             <Text style={styles.quickAddTitle}>Quick Add Common Foods</Text>
             <View style={styles.commonFoods}>
               {commonFoods.map((food) => (
-                <Button
+                <TouchableOpacity
                   key={food}
-                  title={food}
+                  style={styles.quickAddButton}
                   onPress={() => {
                     setCurrentFood(food.toLowerCase());
                     setCurrentQuantity('0.2');
                   }}
-                  variant="secondary"
-                  style={styles.quickAddButton}
-                />
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.quickAddButtonText}>{food}</Text>
+                </TouchableOpacity>
               ))}
             </View>
           </Card>
@@ -244,6 +251,21 @@ const styles = StyleSheet.create({
   },
   quickAddButton: {
     minWidth: '45%',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: '#10b981',
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    minHeight: 40,
+  },
+  quickAddButtonText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#10b981',
+    letterSpacing: -0.5,
   },
   itemsCard: {
     marginBottom: 24,
